@@ -4,18 +4,12 @@ static BOOL checkPlacement(id win, NSRect expected) {
     BOOL ok=writeFrame(win,expected);
     NSRect actual=windowFrame(win);
     NSLog(@"Qt check write=%d expected=%@ got=%@",ok,NSStringFromRect(expected),NSStringFromRect(actual));
-    if (!ok) {
-        AXUIElementRef target=(__bridge AXUIElementRef)win;
-        Boolean canSize=false;
-        AXError query=AXUIElementIsAttributeSettable(target,kAXSizeAttribute,&canSize);
-        NSRect r=flipped(expected);
-        id size=CFBridgingRelease(AXValueCreate(kAXValueCGSizeType,&r.size));
-        id pos=CFBridgingRelease(AXValueCreate(kAXValueCGPointType,&r.origin));
-        AXError a=AXUIElementSetAttributeValue(target,kAXSizeAttribute,(__bridge CFTypeRef)size);
-        AXError b=AXUIElementSetAttributeValue(target,kAXPositionAttribute,(__bridge CFTypeRef)pos);
-        NSLog(@"Qt check query=%d writable=%d size=%d pos=%d",query,canSize,a,b);
-    }
-    return ok && NSEqualRects(actual,expected);
+    // Cocoa can inset a frameless Qt window one point from the Dock.
+    // Match the tolerance in transferFrame and the interactive placement tests.
+    return ok && fabs(NSMinX(actual)-NSMinX(expected))<=1 &&
+           fabs(NSMinY(actual)-NSMinY(expected))<=1 &&
+           fabs(NSMaxX(actual)-NSMaxX(expected))<=1 &&
+           fabs(NSMaxY(actual)-NSMaxY(expected))<=1;
 }
 
 // Access only this process's Qt window. No global shortcuts or user input.
