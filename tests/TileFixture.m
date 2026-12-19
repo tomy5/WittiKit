@@ -55,6 +55,30 @@ static void shortcut(NSWindow *win, CGKeyCode key, BOOL shift) {
     }
     pauseFor(.55);
 }
+static BOOL testEdges(NSWindow *win) {
+    NSScreen *a=win.screen;
+    NSArray *screens=NSScreen.screens;
+    if (screens.count!=2) return NO;
+    NSScreen *b=[a isEqual:screens.firstObject] ? screens.lastObject : screens.firstObject;
+    NSRect original=win.frame;
+    BOOL left=directionCost(a.frame,b.frame,LeftHalf)<CGFLOAT_MAX;
+    CGKeyCode forward=left?kVK_LeftArrow:kVK_RightArrow;
+    CGKeyCode back=left?kVK_RightArrow:kVK_LeftArrow;
+    Tile local=left?LeftHalf:RightHalf, remote=left?RightHalf:LeftHalf;
+    shortcut(win,forward,NO);
+    if (!closeEnough(win.frame,tileFrame(a.visibleFrame,local))) return NO;
+    shortcut(win,forward,NO);
+    if (!closeEnough(win.frame,tileFrame(b.visibleFrame,remote))) return NO;
+    shortcut(win,back,NO);
+    if (!closeEnough(win.frame,tileFrame(a.visibleFrame,local))) return NO;
+    shortcut(win,left?kVK_ANSI_J:kVK_ANSI_K,NO);
+    shortcut(win,forward,NO);
+    if (!closeEnough(win.frame,tileFrame(b.visibleFrame,left?BottomRight:BottomLeft))) return NO;
+    shortcut(win,kVK_Delete,NO);
+    if (!closeEnough(win.frame,original)) return NO;
+    puts("Edge crossing, reverse, quarter and restore passed");
+    return YES;
+}
 static BOOL testDisplays(NSWindow *win) {
     NSScreen *source=win.screen, *other=nil;
     for (NSScreen *s in NSScreen.screens) if (s!=source) { other=s; break; }
@@ -93,6 +117,7 @@ int main(int argc, const char **argv) {
         [win makeKeyAndOrderFront:nil];
         [app activateIgnoringOtherApps:YES];
         pauseFor(1.1);
+        if (argc==2 && !strcmp(argv[1],"--edges")) exit(testEdges(win)?0:1);
         if (argc==2 && !strcmp(argv[1],"--drag")) exit(testDrag(win)?0:1);
         if (argc==2 && !strcmp(argv[1],"--displays")) exit(testDisplays(win)?0:1);
         NSRect original=win.frame, area=win.screen.visibleFrame;

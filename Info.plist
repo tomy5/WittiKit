@@ -7,8 +7,8 @@
 <key>CFBundleName</key><string>WitchKit</string>
 <key>CFBundleDisplayName</key><string>WitchKit</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>5</string>
-<key>CFBundleShortVersionString</key><string>1.4</string>
+<key>CFBundleVersion</key><string>6</string>
+<key>CFBundleShortVersionString</key><string>1.5</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 <key>LSUIElement</key><true/>
 <key>NSAccessibilityUsageDescription</key><string>ウインドウの配置、3本指タップによるミドルクリック、最後のウインドウを閉じたアプリの終了に使います。</string>

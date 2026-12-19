@@ -48,6 +48,20 @@ static inline CGFloat directionCost(NSRect from, NSRect to, Tile direction) {
     return along + across;
 }
 
+// An edge shortcut crosses displays only if the window already touches that
+// edge. Full-width windows must still be able to snap locally in either direction.
+static inline Tile crossingTile(NSRect window, NSRect area, Tile direction) {
+    if (direction!=LeftHalf && direction!=RightHalf) return NoTile;
+    BOOL left=direction==LeftHalf;
+    CGFloat gap=left ? NSMinX(window)-NSMinX(area) : NSMaxX(area)-NSMaxX(window);
+    if (fabs(gap)>2 || NSWidth(window)>=NSWidth(area)-2) return NoTile;
+    if (fabs(NSHeight(window)-NSHeight(area)/2)<=2) {
+        if (fabs(NSMaxY(window)-NSMaxY(area))<=2) return left ? TopRight : TopLeft;
+        if (fabs(NSMinY(window)-NSMinY(area))<=2) return left ? BottomRight : BottomLeft;
+    }
+    return left ? RightHalf : LeftHalf;
+}
+
 static inline NSRect transferFrame(NSRect r, NSRect from, NSRect to) {
     for (Tile t=LeftHalf; t<=FillScreen; ++t) {
         NSRect f=tileFrame(from,t);

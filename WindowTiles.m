@@ -46,6 +46,23 @@ static NSScreen *displayFor(NSRect r) {
     }
     return best;
 }
+static NSScreen *neighbor(NSScreen *from, Tile direction, BOOL allowVerticalPair) {
+    NSArray<NSScreen *> *screens=NSScreen.screens;
+    NSScreen *best=nil;
+    CGFloat cost=CGFLOAT_MAX;
+    for (NSScreen *s in screens) {
+        if ([s isEqual:from]) continue;
+        CGFloat d=directionCost(from.frame,s.frame,direction);
+        if (d<cost) { cost=d; best=s; }
+    }
+    // With two vertically stacked displays either horizontal edge reaches the other one.
+    if (!best && allowVerticalPair && screens.count==2) {
+        NSScreen *other=[screens.firstObject isEqual:from] ? screens.lastObject : screens.firstObject;
+        if (directionCost(from.frame,other.frame,LeftHalf)==CGFLOAT_MAX &&
+            directionCost(from.frame,other.frame,RightHalf)==CGFLOAT_MAX) return other;
+    }
+    return best;
+}
 static BOOL applyFrame(id win, NSRect frame) {
     AXUIElementRef target = (__bridge AXUIElementRef)win;
     Boolean resizable = false;
@@ -81,7 +98,7 @@ static BOOL writeFrame(id win, NSRect frame) {
 }
 
 @interface WindowTiles ()
-- (void)performTile:(Tile)tile;
+- (void)performTile:(Tile)tile fromKey:(BOOL)fromKey;
 - (void)moveDirection:(Tile)direction;
 @end
 
@@ -90,7 +107,7 @@ static OSStatus handleKey(EventHandlerCallRef next,EventRef event,void *context)
     if (GetEventParameter(event,kEventParamDirectObject,typeEventHotKeyID,NULL,sizeof(key),NULL,&key)
         || key.signature!='WtKt' || key.id>=ActionCount) return eventNotHandledErr;
     WindowTiles *tiles=(__bridge WindowTiles *)context;
-    if (key.id<TileCount) [tiles performTile:key.id];
+    if (key.id<TileCount) [tiles performTile:key.id fromKey:YES];
     else [tiles moveDirection:key.id-TileCount];
     return noErr;
 }
@@ -149,21 +166,25 @@ static OSStatus handleKey(EventHandlerCallRef next,EventRef event,void *context)
         }
     } else NSBeep();
 }
-- (void)performTile:(Tile)t {
-    id win = focusedWindow();
-    NSRect r = windowFrame(win);
-    [self place:win tile:t screen:displayFor(r) original:r];
+- (void)performTile:(Tile)t fromKey:(BOOL)fromKey {
+    id win=focusedWindow();
+    NSRect r=windowFrame(win);
+    NSScreen *screen=displayFor(r);
+    if (fromKey && screen) {
+        Tile next=crossingTile(r,screen.visibleFrame,t);
+        if (next!=NoTile) {
+            NSScreen *other=neighbor(screen,t,YES);
+            if (other) { screen=other; t=next; }
+        }
+    }
+    [self place:win tile:t screen:screen original:r];
 }
 - (void)moveDirection:(Tile)direction {
     id win=focusedWindow();
     NSRect r=windowFrame(win);
-    NSScreen *from=displayFor(r), *best=nil;
+    NSScreen *from=displayFor(r);
     if (!from) { NSBeep(); return; }
-    CGFloat cost=CGFLOAT_MAX;
-    for (NSScreen *s in NSScreen.screens) {
-        CGFloat d=directionCost(from.frame,s.frame,direction);
-        if (d<cost) { cost=d; best=s; }
-    }
+    NSScreen *best=neighbor(from,direction,NO);
     if (best) [self place:win tile:NoTile screen:best original:r];
 }
 - (void)selectDisplay:(NSMenuItem *)item {
@@ -251,7 +272,7 @@ static OSStatus handleKey(EventHandlerCallRef next,EventRef event,void *context)
     if (candidate==NoTile) [preview orderOut:nil];
     else [self showPreview];
 }
-- (void)selectTile:(NSMenuItem *)item { [self performTile:item.tag]; }
+- (void)selectTile:(NSMenuItem *)item { [self performTile:item.tag fromKey:NO]; }
 - (void)toggle:(NSMenuItem *)item {
     [NSUserDefaults.standardUserDefaults setBool:item.state==NSControlStateValueOn forKey:item.representedObject];
     [self configure];

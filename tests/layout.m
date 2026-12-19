@@ -36,5 +36,13 @@ int main(void) {
     NSRect freeWindow=NSMakeRect(0,66,500,400);
     assert(NSEqualRects(transferFrame(freeWindow,laptop,dell),NSMakeRect(-571,956,500,400)));
     assert(NSContainsRect(laptop,transferFrame(NSMakeRect(-800,900,1700,1100),dell,laptop)));
+    assert(crossingTile(laptop,laptop,RightHalf)==NoTile);
+    assert(crossingTile(tileFrame(laptop,LeftHalf),laptop,LeftHalf)==RightHalf);
+    assert(crossingTile(tileFrame(dell,RightHalf),dell,RightHalf)==LeftHalf);
+    assert(crossingTile(tileFrame(dell,RightHalf),dell,LeftHalf)==NoTile);
+    assert(crossingTile(tileFrame(laptop,TopRight),laptop,RightHalf)==TopLeft);
+    assert(crossingTile(tileFrame(laptop,BottomLeft),laptop,LeftHalf)==BottomRight);
+    assert(crossingTile(tileFrame(laptop,LeftHalf),laptop,TopHalf)==NoTile);
+    assert(crossingTile(NSInsetRect(laptop,20,20),laptop,LeftHalf)==NoTile);
     puts("Layout tests passed");
 }
