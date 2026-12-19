@@ -14,7 +14,9 @@ clang -Wall tests/layout.m -framework Cocoa -o build/layout
 build/layout
 clang -Wall -fobjc-arc tests/menu.m WindowTiles.m -framework Cocoa -framework Carbon -framework QuartzCore -framework ApplicationServices -o build/menuTest
 build/menuTest
+clang -Wall -fobjc-arc tests/screenshot.m -framework Cocoa -framework Carbon -o build/screenshotTest
+build/screenshotTest
 cp Info.plist build/WittiKit.app/Contents/
-clang -Wall -O2 -fobjc-arc -mmacosx-version-min=13.0 main.m AutoQuit.m WindowTiles.m -framework Carbon -framework QuartzCore -framework Cocoa -framework ApplicationServices -framework ServiceManagement -o build/WittiKit.app/Contents/MacOS/WittiKit
+clang -Wall -O2 -fobjc-arc -mmacosx-version-min=13.0 main.m AutoQuit.m WindowTiles.m Screenshot.m -framework Carbon -framework QuartzCore -framework Cocoa -framework ApplicationServices -framework ServiceManagement -o build/WittiKit.app/Contents/MacOS/WittiKit
 codesign --force --sign - build/WittiKit.app
 codesign --verify --strict build/WittiKit.app

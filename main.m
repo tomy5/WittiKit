@@ -5,6 +5,7 @@
 #include "Tap.h"
 #import "AutoQuit.h"
 #import "WindowTiles.h"
+#import "Screenshot.h"
 
 // MultitouchSupport contact frame ABI. Copy only active contacts before returning.
 typedef struct {
@@ -72,6 +73,7 @@ static void reconnect(void) {
 }
 
 @interface App : NSObject <NSApplicationDelegate, NSMenuDelegate>
+@property(strong) Screenshot *screenshot;
 @property(strong) WindowTiles *tiles;
 @property(strong) AutoQuit *autoQuit;
 @property(strong) NSStatusItem *item;
@@ -89,6 +91,8 @@ static void reconnect(void) {
     reconnect();
     [NSWorkspace.sharedWorkspace.notificationCenter addObserver:self selector:@selector(wake:)
         name:NSWorkspaceDidWakeNotification object:nil];
+    self.screenshot = [Screenshot new];
+    [self.screenshot start];
     self.tiles = [WindowTiles new];
     [self.tiles start];
     self.autoQuit = [AutoQuit new];
@@ -134,6 +138,7 @@ static void reconnect(void) {
     [menu addItemWithTitle:paused ? @"3本指タップを再開" : @"3本指タップを一時停止" action:@selector(toggle:) keyEquivalent:@""];
     [menu addItemWithTitle:@"トラックパッドを再検出" action:@selector(rescan:) keyEquivalent:@""];
     [menu addItem:NSMenuItem.separatorItem];
+    [self.screenshot addItemsToMenu:menu];
     [self.tiles addItemsToMenu:menu];
     [self.autoQuit addItemsToMenu:menu];
     [menu addItem:NSMenuItem.separatorItem];
