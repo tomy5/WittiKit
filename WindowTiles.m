@@ -16,15 +16,27 @@ static id readAX(id obj, CFStringRef key) {
     if (AXUIElementCopyAttributeValue((__bridge AXUIElementRef)obj,key,&result)!=kAXErrorSuccess) return nil;
     return CFBridgingRelease(result);
 }
+// Qt on macOS exposes Moove's frameless player as a non-modal AXDialog.
+// Keep this exception local to window placement, never automatic termination.
+static BOOL canTileWindow(id win, NSString *bundleID) {
+    id subrole=readAX(win,kAXSubroleAttribute);
+    if (![subrole isEqual:(__bridge id)kAXStandardWindowSubrole]) {
+        if (![bundleID isEqual:@"local.moove.player"] ||
+            ![subrole isEqual:(__bridge id)kAXDialogSubrole] ||
+            ![readAX(win,kAXModalAttribute) isEqual:@NO] ||
+            readAX(win,kAXCloseButtonAttribute)) return NO;
+    }
+    return ![readAX(win,CFSTR("AXFullScreen")) boolValue] &&
+           ![readAX(win,kAXMinimizedAttribute) boolValue];
+}
 static id focusedWindow(void) {
-    pid_t pid = NSWorkspace.sharedWorkspace.frontmostApplication.processIdentifier;
+    NSRunningApplication *front = NSWorkspace.sharedWorkspace.frontmostApplication;
+    pid_t pid = front.processIdentifier;
     if (pid<=0 || pid==getpid()) return nil;
     id app = CFBridgingRelease(AXUIElementCreateApplication(pid));
     AXUIElementSetMessagingTimeout((__bridge AXUIElementRef)app,0.15);
     id win = readAX(app,kAXFocusedWindowAttribute);
-    if (![readAX(win,kAXSubroleAttribute) isEqual:(__bridge id)kAXStandardWindowSubrole] ||
-        [readAX(win,CFSTR("AXFullScreen")) boolValue] || [readAX(win,kAXMinimizedAttribute) boolValue]) return nil;
-    return win;
+    return canTileWindow(win,front.bundleIdentifier) ? win : nil;
 }
 static NSRect flipped(NSRect r) {
     return flipRect(r,NSMaxY(NSScreen.screens.firstObject.frame));

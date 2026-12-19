@@ -1,18 +1,28 @@
 #import "../WindowTiles.m"
 
-// Call the in-process AppKit accessibility provider, without controlling any other app.
-int checkWindow(void *view) {
-    NSWindow *w = [(__bridge NSView *)view window];
-    if (!w) return 1;
-    NSLog(@"Qt Cocoa role=%@ subrole=%@ modal=%d sizeWritable=%d positionWritable=%d",
-          w.accessibilityRole, w.accessibilitySubrole, w.isAccessibilityModal,
-          [w accessibilityIsAttributeSettable:NSAccessibilitySizeAttribute],
-          [w accessibilityIsAttributeSettable:NSAccessibilityPositionAttribute]);
+// Access only this process's Qt window. No global shortcuts or user input.
+int checkWindow(int kind) {
     id app=CFBridgingRelease(AXUIElementCreateApplication(getpid()));
-    id window=readAX(app,kAXFocusedWindowAttribute);
-    NSLog(@"AX focused=%d main=%d count=%lu subrole=%@",window!=nil,readAX(app,kAXMainWindowAttribute)!=nil,
-          (unsigned long)[readAX(app,kAXWindowsAttribute) count],readAX(window,kAXSubroleAttribute));
-    [w accessibilitySetValue:[NSValue valueWithSize:NSMakeSize(480,320)] forAttribute:NSAccessibilitySizeAttribute];
-    [w accessibilitySetValue:[NSValue valueWithPoint:NSMakePoint(80,100)] forAttribute:NSAccessibilityPositionAttribute];
+    id win=readAX(app,kAXFocusedWindowAttribute);
+    if (!win) return 1;
+    NSLog(@"Qt Cocoa subrole=%@ modal=%@ closeButton=%d",
+          readAX(win,kAXSubroleAttribute),readAX(win,kAXModalAttribute),
+          readAX(win,kAXCloseButtonAttribute)!=nil);
+    BOOL player=canTileWindow(win,@"local.moove.player");
+    BOOL other=canTileWindow(win,@"org.example.other");
+    if (kind==1) return (player || other) ? 2 : 0;
+    if (kind==2) return (player && other) ? 0 : 3;
+    if (!player || other) return 4;
+
+    NSRect first=windowFrame(win);
+    if (NSIsEmptyRect(first)) return 5;
+    NSRect area=displayFor(first).visibleFrame;
+    NSRect half=tileFrame(area,RightHalf);
+    if (!writeFrame(win,half) || !NSEqualRects(windowFrame(win),half)) return 6;
+    // A virtual target area allows the single-display runner to test transfer and restore.
+    NSRect target=NSInsetRect(area,60,40);
+    NSRect moved=transferFrame(windowFrame(win),area,target);
+    if (!writeFrame(win,moved) || !NSEqualRects(windowFrame(win),tileFrame(target,RightHalf))) return 7;
+    if (!writeFrame(win,first) || !NSEqualRects(windowFrame(win),first)) return 8;
     return 0;
 }
