@@ -2,10 +2,10 @@
 #import <ApplicationServices/ApplicationServices.h>
 #import <ServiceManagement/ServiceManagement.h>
 #include <dlfcn.h>
-#include "Tap.h"
-#import "AutoQuit.h"
-#import "WindowTiles.h"
-#import "Screenshot.h"
+#include "trackpad/Tap.h"
+#import "autoquit/AutoQuit.h"
+#import "windows/WindowTiles.h"
+#import "screenshot/Screenshot.h"
 
 // MultitouchSupport contact frame ABI. Copy only active contacts before returning.
 typedef struct {

@@ -1,5 +1,5 @@
 // End-to-end test of the installed hotkeys. Send only while our fixture is active.
-#import "../Layout.h"
+#import "../src/windows/Layout.h"
 #import <Carbon/Carbon.h>
 static void pauseFor(double seconds) {
     NSDate *end=[NSDate dateWithTimeIntervalSinceNow:seconds];

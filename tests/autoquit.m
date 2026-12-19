@@ -1,5 +1,5 @@
 // Only watch the temporary fixture launched by this test.
-#import "AutoQuit.m"
+#import "../src/autoquit/AutoQuit.m"
 #include <assert.h>
 static void waitFor(double seconds) {
     [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:seconds]];

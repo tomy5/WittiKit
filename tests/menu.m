@@ -1,5 +1,5 @@
-#import "../WindowTiles.h"
-#import "../Layout.h"
+#import "../src/windows/WindowTiles.h"
+#import "../src/windows/Layout.h"
 #include <assert.h>
 
 int main(void) {

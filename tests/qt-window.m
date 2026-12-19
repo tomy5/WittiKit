@@ -1,4 +1,4 @@
-#import "../WindowTiles.m"
+#import "../src/windows/WindowTiles.m"
 
 static BOOL checkPlacement(id win, NSRect expected) {
     BOOL ok=writeFrame(win,expected);

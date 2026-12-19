@@ -1,4 +1,4 @@
-#import "../Screenshot.m"
+#import "../src/screenshot/Screenshot.m"
 #include <assert.h>
 // Exercise cancellation and both actions without touching the user's clipboard.
 @interface CancelMenu : NSMenu
