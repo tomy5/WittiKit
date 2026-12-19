@@ -1,90 +1,87 @@
 #import <Cocoa/Cocoa.h>
 
-// Draw the crossed broom and wand behind the hat in a 100-unit square.
-static void witch(BOOL menu) {
-    NSColor *ink = menu ? NSColor.blackColor : NSColor.whiteColor;
-    NSColor *gold = menu ? ink : [NSColor colorWithSRGBRed:1 green:.81 blue:.28 alpha:1];
-    [ink setStroke];
-    NSBezierPath *sticks = [NSBezierPath bezierPath];
-    sticks.lineWidth = 7;
-    sticks.lineCapStyle = NSLineCapStyleRound;
-    [sticks moveToPoint:NSMakePoint(9,10)];
-    [sticks lineToPoint:NSMakePoint(79,79)];
-    [sticks moveToPoint:NSMakePoint(10,94)];
-    [sticks lineToPoint:NSMakePoint(84,16)];
-    [sticks stroke];
+// Simplify the artwork for the 18 pt monochrome status item.
+static void drawMenuIcon(CGContextRef ctx) {
+    CGContextSetFillColorWithColor(ctx,NSColor.blackColor.CGColor);
+    CGContextSetStrokeColorWithColor(ctx,NSColor.blackColor.CGColor);
+    CGContextSetLineWidth(ctx,7);
+    CGContextSetLineCap(ctx,kCGLineCapRound);
+    CGContextMoveToPoint(ctx,24,27);
+    CGContextAddLineToPoint(ctx,79,92);
+    CGContextStrokePath(ctx);
 
-    NSBezierPath *p = [NSBezierPath bezierPath];
-    #define M(x,y) [p moveToPoint:NSMakePoint(x,y)]
-    #define L(x,y) [p lineToPoint:NSMakePoint(x,y)]
-    #define C(a,b,c,d,x,y) [p curveToPoint:NSMakePoint(x,y) controlPoint1:NSMakePoint(a,b) controlPoint2:NSMakePoint(c,d)]
-    M(84,0); L(89,10); L(100,12); L(92,20); L(94,32);
-    L(84,26); L(73,32); L(75,20); L(67,12); L(79,10);
-    [p closePath];
-    M(70,81); C(68,71,79,65,86,72);
-    C(92,78,92,85,100,88); L(90,95); L(83,88); L(86,97);
-    C(78,100,72,91,70,81); [p closePath];
-    [gold setFill]; [p fill];
+    CGContextMoveToPoint(ctx,1,15);
+    CGContextAddLineToPoint(ctx,9,19);
+    CGContextAddLineToPoint(ctx,6,7);
+    CGContextAddLineToPoint(ctx,16,12);
+    CGContextAddLineToPoint(ctx,15,1);
+    CGContextAddCurveToPoint(ctx,28,7,32,16,30,24);
+    CGContextAddLineToPoint(ctx,20,32);
+    CGContextAddQuadCurveToPoint(ctx,5,29,1,15);
+    CGContextFillPath(ctx);
 
-    p = [NSBezierPath bezierPath];
-    M(22,56); C(32,42,31,13,49,9);
-    C(56,7,65,15,66,25); L(54,21);
-    C(53,32,65,45,75,53);
-    C(103,49,105,62,78,67);
-    C(59,71,22,73,7,66);
-    C(-2,62,8,57,22,56); [p closePath];
-    CGContextRef ctx = NSGraphicsContext.currentContext.CGContext;
-    CGContextSaveGState(ctx);
+    CGContextSetLineJoin(ctx,kCGLineJoinRound);
+    CGContextSetLineWidth(ctx,9);
+    CGContextMoveToPoint(ctx,23,56);
+    CGContextAddCurveToPoint(ctx,35,33,45,-16,73,23);
+    CGContextAddCurveToPoint(ctx,58,13,61,32,73,53);
+    CGContextAddCurveToPoint(ctx,106,43,104,70,58,76);
+    CGContextAddCurveToPoint(ctx,12,83,-21,67,23,56);
+    CGContextClosePath(ctx);
+    CGPathRef hat = CGContextCopyPath(ctx);
     CGContextSetBlendMode(ctx,kCGBlendModeClear);
-    p.lineWidth = 9;
-    p.lineJoinStyle = NSLineJoinStyleRound;
-    if (menu) [p stroke];
-    CGContextRestoreGState(ctx);
-    [ink setFill]; [p fill];
+    CGContextStrokePath(ctx);
+    CGContextSetBlendMode(ctx,kCGBlendModeNormal);
+    CGContextAddPath(ctx,hat);
+    CGPathRelease(hat);
+    CGContextFillPath(ctx);
 
-    p = [NSBezierPath bezierPath];
-    M(27,48); C(37,51,57,51,68,46);
-    L(74,53); C(60,59,36,59,22,56); [p closePath];
-    CGContextSaveGState(ctx);
-    if (menu) CGContextSetBlendMode(ctx,kCGBlendModeClear);
-    [gold setFill]; [p fill];
-    CGContextRestoreGState(ctx);
-    #undef M
-    #undef L
-    #undef C
+    CGContextSetBlendMode(ctx,kCGBlendModeClear);
+    CGContextMoveToPoint(ctx,26,48);
+    CGContextAddQuadCurveToPoint(ctx,43,51,69,44);
+    CGContextAddLineToPoint(ctx,74,52);
+    CGContextAddQuadCurveToPoint(ctx,44,60,22,56);
+    CGContextFillPath(ctx);
+    CGContextSetLineWidth(ctx,16);
+    CGContextMoveToPoint(ctx,28,96);
+    CGContextAddLineToPoint(ctx,96,21);
+    CGContextStrokePath(ctx);
+    CGContextSetBlendMode(ctx,kCGBlendModeNormal);
+    CGContextMoveToPoint(ctx,24,93);
+    CGContextAddLineToPoint(ctx,98,18);
+    CGContextAddLineToPoint(ctx,32,99);
+    CGContextAddQuadCurveToPoint(ctx,21,101,24,93);
+    CGContextFillPath(ctx);
 }
 
-static void render(int size, BOOL menu, NSString *file) {
+// The README PNG is also the source of every resolution in the app icon.
+static void render(int size, NSImage *image, NSString *file) {
     NSBitmapImageRep *rep = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL
         pixelsWide:size pixelsHigh:size bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES
         isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0];
     [NSGraphicsContext saveGraphicsState];
     NSGraphicsContext.currentContext = [NSGraphicsContext graphicsContextWithBitmapImageRep:rep];
-    CGContextRef ctx = NSGraphicsContext.currentContext.CGContext;
-    CGContextTranslateCTM(ctx,0,size);
-    CGContextScaleCTM(ctx,size/100.,-size/100.);
-    if (menu) {
-        [NSColor.blackColor setFill];
+    if (image) {
+        NSGraphicsContext.currentContext.imageInterpolation = NSImageInterpolationHigh;
+        [image drawInRect:NSMakeRect(0,0,size,size)];
     } else {
-        NSBezierPath *tile = [NSBezierPath bezierPathWithRoundedRect:NSMakeRect(9,9,82,82) xRadius:19 yRadius:19];
-        NSGradient *blue = [[NSGradient alloc] initWithStartingColor:[NSColor colorWithSRGBRed:.55 green:.32 blue:.93 alpha:1]
-            endingColor:[NSColor colorWithSRGBRed:.13 green:.06 blue:.35 alpha:1]];
-        [blue drawInBezierPath:tile angle:70];
-        CGContextTranslateCTM(ctx,17,17);
-        CGContextScaleCTM(ctx,.66,.66);
-        [NSColor.whiteColor setFill];
+        CGContextRef ctx = NSGraphicsContext.currentContext.CGContext;
+        CGContextTranslateCTM(ctx,0,size);
+        CGContextScaleCTM(ctx,size/100.,-size/100.);
+        drawMenuIcon(ctx);
     }
-    witch(menu);
     [NSGraphicsContext restoreGraphicsState];
     if (![[rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:file atomically:YES]) exit(1);
 }
 int main(void) {
     @autoreleasepool {
+        NSImage *image = [[NSImage alloc] initWithContentsOfFile:@"docs/icon.png"];
+        if (!image.valid) { NSLog(@"Cannot load docs/icon.png"); return 1; }
         for (int scale=1;scale<=2;scale++) {
             NSString *suffix = scale == 1 ? @"" : @"@2x";
-            render(18*scale,YES,[NSString stringWithFormat:@"build/WittiKit.app/Contents/Resources/Witch%@.png",suffix]);
+            render(18*scale,nil,[NSString stringWithFormat:@"build/WittiKit.app/Contents/Resources/Witch%@.png",suffix]);
             for (NSNumber *n in @[@16,@32,@128,@256,@512])
-                render(n.intValue*scale,NO,[NSString stringWithFormat:@"build/WittiKit.iconset/icon_%@x%@%@.png",n,n,suffix]);
+                render(n.intValue*scale,image,[NSString stringWithFormat:@"build/WittiKit.iconset/icon_%@x%@%@.png",n,n,suffix]);
         }
     }
 }

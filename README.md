@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/icon.png" width="128" height="128" alt="紫の背景に魔女帽子と星の杖、箒を描いたWittiKitのアイコン">
+  <img src="docs/icon.png" width="128" height="128" alt="薄紫の背景に魔女帽子と木の杖、箒を描いたWittiKitのアイコン">
 </p>
 
 # WittiKit
