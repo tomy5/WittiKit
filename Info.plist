@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>local.hiromu.ThreePin</string>
+<key>CFBundleExecutable</key><string>WitchKit</string>
+<key>CFBundleIconFile</key><string>WitchKit.icns</string>
+<key>CFBundleName</key><string>WitchKit</string>
+<key>CFBundleDisplayName</key><string>WitchKit</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>5</string>
+<key>CFBundleShortVersionString</key><string>1.4</string>
+<key>LSMinimumSystemVersion</key><string>13.0</string>
+<key>LSUIElement</key><true/>
+<key>NSAccessibilityUsageDescription</key><string>ウインドウの配置、3本指タップによるミドルクリック、最後のウインドウを閉じたアプリの終了に使います。</string>
+</dict></plist>
