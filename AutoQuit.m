@@ -147,7 +147,7 @@ static void changed(AXObserverRef observer, AXUIElementRef element, CFStringRef 
     NSMenuItem *item = [menu addItemWithTitle:@"自動終了しないアプリ" action:nil keyEquivalent:@""];
     NSMenu *sub = [[NSMenu alloc] initWithTitle:item.title];
     item.submenu = sub;
-    [sub addItemWithTitle:@"常に除外  ·  Finder、WitchKit" action:nil keyEquivalent:@""];
+    [sub addItemWithTitle:@"常に除外  ·  Finder、WittiKit" action:nil keyEquivalent:@""];
     [sub addItem:NSMenuItem.separatorItem];
     NSDictionary *excluded = [prefs dictionaryForKey:exclusionsKey] ?: @{};
     NSMutableDictionary *apps = [excluded mutableCopy];

@@ -82,9 +82,9 @@ int main(void) {
     @autoreleasepool {
         for (int scale=1;scale<=2;scale++) {
             NSString *suffix = scale == 1 ? @"" : @"@2x";
-            render(18*scale,YES,[NSString stringWithFormat:@"build/WitchKit.app/Contents/Resources/Witch%@.png",suffix]);
+            render(18*scale,YES,[NSString stringWithFormat:@"build/WittiKit.app/Contents/Resources/Witch%@.png",suffix]);
             for (NSNumber *n in @[@16,@32,@128,@256,@512])
-                render(n.intValue*scale,NO,[NSString stringWithFormat:@"build/WitchKit.iconset/icon_%@x%@%@.png",n,n,suffix]);
+                render(n.intValue*scale,NO,[NSString stringWithFormat:@"build/WittiKit.iconset/icon_%@x%@%@.png",n,n,suffix]);
         }
     }
 }
