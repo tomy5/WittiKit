@@ -6,13 +6,13 @@ int checkWindow(void *view) {
     if (!w) return 1;
     NSLog(@"Qt Cocoa role=%@ subrole=%@ modal=%d sizeWritable=%d positionWritable=%d",
           w.accessibilityRole, w.accessibilitySubrole, w.isAccessibilityModal,
-          [w isAccessibilitySelectorAllowed:@selector(setAccessibilitySize:)],
-          [w isAccessibilitySelectorAllowed:@selector(setAccessibilityPosition:)]);
+          [w accessibilityIsAttributeSettable:NSAccessibilitySizeAttribute],
+          [w accessibilityIsAttributeSettable:NSAccessibilityPositionAttribute]);
     id app=CFBridgingRelease(AXUIElementCreateApplication(getpid()));
     id window=readAX(app,kAXFocusedWindowAttribute);
     NSLog(@"AX focused=%d main=%d count=%lu subrole=%@",window!=nil,readAX(app,kAXMainWindowAttribute)!=nil,
           (unsigned long)[readAX(app,kAXWindowsAttribute) count],readAX(window,kAXSubroleAttribute));
-    [w setAccessibilitySize:NSMakeSize(480,320)];
-    [w setAccessibilityPosition:NSMakePoint(80,100)];
+    [w accessibilitySetValue:[NSValue valueWithSize:NSMakeSize(480,320)] forAttribute:NSAccessibilitySizeAttribute];
+    [w accessibilitySetValue:[NSValue valueWithPoint:NSMakePoint(80,100)] forAttribute:NSAccessibilityPositionAttribute];
     return 0;
 }
