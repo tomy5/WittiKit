@@ -77,3 +77,19 @@ static inline NSRect transferFrame(NSRect r, NSRect from, NSRect to) {
     return NSMakeRect(NSMinX(to)+round(MAX(0,MIN(1,x))*(NSWidth(to)-w)),
                       NSMinY(to)+round(MAX(0,MIN(1,y))*(NSHeight(to)-h)),w,h);
 }
+
+// AX positions refer to the top-left corner. Shrink before moving to a
+// smaller display, but move first when the new size needs more space.
+typedef NS_OPTIONS(NSUInteger, PlacementStep) { PlacementDone, MoveOnly, ResizeOnly };
+static inline PlacementStep placementStep(NSRect current, NSRect goal, PlacementStep applied) {
+    BOOL move = fabs(NSMinX(current)-NSMinX(goal))>1 || fabs(NSMaxY(current)-NSMaxY(goal))>1;
+    BOOL resize = fabs(NSWidth(current)-NSWidth(goal))>1 || fabs(NSHeight(current)-NSHeight(goal))>1;
+    // Chrome may constrain the top edge to the menu bar. Don't repeat
+    // that move at the expense of the remaining resize.
+    if (applied & MoveOnly) move=NO;
+    if (applied & ResizeOnly) resize=NO;
+    if (!resize) return move ? MoveOnly : PlacementDone;
+    if (!move || (NSWidth(goal)<=NSWidth(current) && NSHeight(goal)<=NSHeight(current)))
+        return ResizeOnly;
+    return MoveOnly;
+}

@@ -44,5 +44,16 @@ int main(void) {
     assert(crossingTile(tileFrame(laptop,BottomLeft),laptop,LeftHalf)==BottomRight);
     assert(crossingTile(tileFrame(laptop,LeftHalf),laptop,TopHalf)==NoTile);
     assert(crossingTile(NSInsetRect(laptop,20,20),laptop,LeftHalf)==NoTile);
+    NSRect small=tileFrame(laptop,LeftHalf), large=tileFrame(dell,RightHalf);
+    assert(placementStep(small,large,0)==MoveOnly);
+    assert(placementStep(large,small,0)==ResizeOnly);
+    assert(placementStep(small,tileFrame(laptop,RightHalf),0)==MoveOnly);
+    assert(placementStep(laptop,small,0)==ResizeOnly);
+    assert(placementStep(large,large,0)==PlacementDone);
+    assert(placementStep(NSOffsetRect(large,0,1),large,0)==PlacementDone);
+    NSRect constrained=NSMakeRect(NSMinX(large),NSMaxY(large)-31-NSHeight(small),NSWidth(small),NSHeight(small));
+    assert(placementStep(constrained,large,MoveOnly)==ResizeOnly);
+    assert(placementStep(constrained,small,ResizeOnly)==MoveOnly);
+    assert(placementStep(constrained,large,MoveOnly|ResizeOnly)==PlacementDone);
     puts("Layout tests passed");
 }

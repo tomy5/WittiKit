@@ -7,8 +7,8 @@
 <key>CFBundleName</key><string>WittiKit</string>
 <key>CFBundleDisplayName</key><string>WittiKit</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>10</string>
-<key>CFBundleShortVersionString</key><string>1.6</string>
+<key>CFBundleVersion</key><string>11</string>
+<key>CFBundleShortVersionString</key><string>1.6.1</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 <key>LSUIElement</key><true/>
 <key>NSScreenCaptureUsageDescription</key><string>選択した範囲または画面全体を撮影し、クリップボードにコピーします。</string>

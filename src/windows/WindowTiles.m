@@ -90,7 +90,63 @@ static BOOL applyFrame(id win, NSRect frame) {
     return moved==kAXErrorSuccess && resized==kAXErrorSuccess;
 }
 
+// Chrome can acknowledge a second AX write while undoing the first one.
+// Keep only the latest request per window while a change is settling.
+@interface ChromePlacement : NSObject
+@property NSRect goal;
+@property NSRect observed;
+@property PlacementStep applied;
+@end
+@implementation ChromePlacement
+@end
+static NSMapTable *pendingPlacements;
+
+static NSRect requestedFrame(id win) {
+    ChromePlacement *pending=win ? [pendingPlacements objectForKey:win] : nil;
+    return pending ? pending.goal : windowFrame(win);
+}
+
+static BOOL advanceChrome(id win, ChromePlacement *pending) {
+    NSRect current=windowFrame(win);
+    if (NSIsEmptyRect(current) || !displayFor(pending.goal)) return NO;
+    PlacementStep step=placementStep(current,pending.goal,pending.applied);
+    if (step==PlacementDone) return YES;
+    pending.applied |= step;
+    NSRect target=flipped(pending.goal);
+    BOOL move=step==MoveOnly;
+    id value=move ? CFBridgingRelease(AXValueCreate(kAXValueCGPointType,&target.origin))
+                  : CFBridgingRelease(AXValueCreate(kAXValueCGSizeType,&target.size));
+    AXError result=AXUIElementSetAttributeValue((__bridge AXUIElementRef)win,
+        move ? kAXPositionAttribute : kAXSizeAttribute,(__bridge CFTypeRef)value);
+    if (result!=kAXErrorSuccess) return NO;
+    pending.observed=windowFrame(win);
+    [pendingPlacements setObject:pending forKey:win];
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW,300*NSEC_PER_MSEC),dispatch_get_main_queue(),^{
+        if ([pendingPlacements objectForKey:win]!=pending) return;
+        [pendingPlacements removeObjectForKey:win];
+        // Do not override a manual drag or operate on a newly selected window.
+        if ((NSEvent.pressedMouseButtons & 1) || !NSEqualRects(windowFrame(win),pending.observed) ||
+            !canTileWindow(win,@"com.google.Chrome")) return;
+        advanceChrome(win,pending);
+    });
+    return YES;
+}
+
+static BOOL queueChrome(id win, NSRect goal) {
+    if (!pendingPlacements) pendingPlacements=[NSMapTable strongToStrongObjectsMapTable];
+    ChromePlacement *pending=[pendingPlacements objectForKey:win];
+    BOOL queued=pending!=nil;
+    if (!pending) pending=[ChromePlacement new];
+    pending.goal=goal;
+    pending.applied=0;
+    return queued || advanceChrome(win,pending);
+}
+
 static BOOL writeFrame(id win, NSRect frame) {
+    pid_t pid=0;
+    if (AXUIElementGetPid((__bridge AXUIElementRef)win,&pid)==kAXErrorSuccess &&
+        [[NSRunningApplication runningApplicationWithProcessIdentifier:pid].bundleIdentifier isEqual:@"com.google.Chrome"])
+        return queueChrome(win,frame);
     NSScreen *before = displayFor(windowFrame(win));
     NSScreen *after = displayFor(frame);
     BOOL success = applyFrame(win,frame);
@@ -180,7 +236,7 @@ static OSStatus handleKey(EventHandlerCallRef next,EventRef event,void *context)
 }
 - (void)performTile:(Tile)t fromKey:(BOOL)fromKey {
     id win=focusedWindow();
-    NSRect r=windowFrame(win);
+    NSRect r=requestedFrame(win);
     NSScreen *screen=displayFor(r);
     if (fromKey && screen) {
         Tile next=crossingTile(r,screen.visibleFrame,t);
@@ -193,7 +249,7 @@ static OSStatus handleKey(EventHandlerCallRef next,EventRef event,void *context)
 }
 - (void)moveDirection:(Tile)direction {
     id win=focusedWindow();
-    NSRect r=windowFrame(win);
+    NSRect r=requestedFrame(win);
     NSScreen *from=displayFor(r);
     if (!from) { NSBeep(); return; }
     NSScreen *best=neighbor(from,direction,NO);
@@ -201,7 +257,7 @@ static OSStatus handleKey(EventHandlerCallRef next,EventRef event,void *context)
 }
 - (void)selectDisplay:(NSMenuItem *)item {
     id win=focusedWindow();
-    NSRect r=windowFrame(win);
+    NSRect r=requestedFrame(win);
     NSScreen *from=displayFor(r);
     for (NSScreen *s in NSScreen.screens) {
         if (from && [s.deviceDescription[@"NSScreenNumber"] isEqual:item.representedObject]) {
