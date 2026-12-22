@@ -1,4 +1,4 @@
-name: WittiKit macOS
+name: Witti macOS
 on: [push, workflow_dispatch]
 permissions:
   contents: read
@@ -11,7 +11,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
-      - name: Build and check WittiKit
+      - name: Build and check Witti
         run: sh build.sh
       - name: Test Qt window accessibility on Cocoa
         run: |

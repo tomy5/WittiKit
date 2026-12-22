@@ -6,7 +6,7 @@ int main(void) {
         NSMutableArray *windows = [NSMutableArray array];
         for (int i=0;i<2;i++){
             NSWindow *w=[[NSWindow alloc] initWithContentRect:NSMakeRect(80+220*i,90,200,80) styleMask: NSWindowStyleMaskTitled|NSWindowStyleMaskClosable|NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];
-            w.title=@"WittiKit 動作テスト";
+            w.title=@"Witti 動作テスト";
             w.releasedWhenClosed=NO;
             [windows addObject:w];
             [w orderFront:nil];

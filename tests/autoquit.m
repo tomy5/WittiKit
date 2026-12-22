@@ -7,7 +7,7 @@ static void waitFor(double seconds) {
 int main(int argc, char **argv) {
     @autoreleasepool {
         assert(protectedID(@"com.apple.finder") && protectedID(@"local.hiromu.ThreePin") && protectedID(nil));
-        assert(!protectedID(@"local.WittiKit.WindowTest"));
+        assert(!protectedID(@"local.Witti.WindowTest"));
         if (argc < 2) { puts("Exclusion tests passed"); return 0; }
         if (!AXIsProcessTrusted()) { puts("AX unavailable"); return 2; }
         NSWorkspaceOpenConfiguration *config = [NSWorkspaceOpenConfiguration configuration];
@@ -16,9 +16,9 @@ int main(int argc, char **argv) {
         [NSWorkspace.sharedWorkspace openApplicationAtURL:[NSURL fileURLWithPath:@(argv[1])]
             configuration:config completionHandler:^(NSRunningApplication *app,NSError *error){ fixture=app; }];
         for (int i=0;i<50 && !fixture;i++) waitFor(.1);
-        assert([fixture.bundleIdentifier isEqual:@"local.WittiKit.WindowTest"]);
+        assert([fixture.bundleIdentifier isEqual:@"local.Witti.WindowTest"]);
         waitFor(.6);
-        // With --installed, only the running WittiKit app may terminate the fixture.
+        // With --installed, only the running Witti app may terminate the fixture.
         BOOL installed = argc == 3 && !strcmp(argv[2],"--installed");
         WindowWatch *watch = installed ? nil : [[WindowWatch alloc] initWithApp:fixture];
         assert(installed || watch);

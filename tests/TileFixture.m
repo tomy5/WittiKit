@@ -112,7 +112,7 @@ int main(int argc, const char **argv) {
            styleMask:NSWindowStyleMaskTitled|NSWindowStyleMaskResizable|NSWindowStyleMaskClosable
            backing:NSBackingStoreBuffered defer:NO];
         win.releasedWhenClosed=NO;
-        win.title=@"WittiKit 画面分割テスト";
+        win.title=@"Witti 画面分割テスト";
         [win center];
         [win makeKeyAndOrderFront:nil];
         [app activateIgnoringOtherApps:YES];

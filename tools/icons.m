@@ -79,9 +79,9 @@ int main(void) {
         if (!image.valid) { NSLog(@"Cannot load docs/icon.png"); return 1; }
         for (int scale=1;scale<=2;scale++) {
             NSString *suffix = scale == 1 ? @"" : @"@2x";
-            render(18*scale,nil,[NSString stringWithFormat:@"build/WittiKit.app/Contents/Resources/Witch%@.png",suffix]);
+            render(18*scale,nil,[NSString stringWithFormat:@"build/Witti.app/Contents/Resources/Witch%@.png",suffix]);
             for (NSNumber *n in @[@16,@32,@128,@256,@512])
-                render(n.intValue*scale,image,[NSString stringWithFormat:@"build/WittiKit.iconset/icon_%@x%@%@.png",n,n,suffix]);
+                render(n.intValue*scale,image,[NSString stringWithFormat:@"build/Witti.iconset/icon_%@x%@%@.png",n,n,suffix]);
         }
     }
 }

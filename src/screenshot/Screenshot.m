@@ -115,7 +115,7 @@ static NSArray<NSString *> *captureArguments(NSNumber *display, NSArray<NSNumber
         busy=NO;
         NSAlert *alert=[NSAlert new];
         alert.messageText=@"画面収録の許可が必要です";
-        alert.informativeText=@"システム設定の「プライバシーとセキュリティ」でWittiKitの画面収録を許可し、必要に応じて再起動してください。";
+        alert.informativeText=@"システム設定の「プライバシーとセキュリティ」でWittiの画面収録を許可し、必要に応じて再起動してください。";
         [alert addButtonWithTitle:@"システム設定を開く"];
         [alert addButtonWithTitle:@"キャンセル"];
         if ([alert runModal]==NSAlertFirstButtonReturn)

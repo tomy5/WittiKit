@@ -101,8 +101,8 @@ static void reconnect(void) {
     witch.template = YES;
     self.item.button.image = witch;
     self.item.button.imagePosition = NSImageLeft;
-    [self.item.button setAccessibilityLabel:@"WittiKit"];
-    self.item.button.toolTip = @"WittiKit — 画面分割・3本指タップ・自動終了";
+    [self.item.button setAccessibilityLabel:@"Witti"];
+    self.item.button.toolTip = @"Witti — 画面分割・3本指タップ・自動終了";
     self.item.menu = [NSMenu new];
     self.item.menu.delegate = self;
     [self menuNeedsUpdate:self.item.menu];
@@ -130,7 +130,7 @@ static void reconnect(void) {
 - (void)menuNeedsUpdate:(NSMenu *)menu {
     [self recordStatus];
     [menu removeAllItems];
-    [menu addItemWithTitle:@"WittiKit" action:nil keyEquivalent:@""];
+    [menu addItemWithTitle:@"Witti" action:nil keyEquivalent:@""];
     if (!AXIsProcessTrusted())
         [menu addItemWithTitle:@"アクセシビリティを許可…" action:@selector(permissions:) keyEquivalent:@""];
     if (!trackers.count)
@@ -147,7 +147,7 @@ static void reconnect(void) {
         @"ログイン項目を許可…" : @"ログイン時に起動" action:@selector(login:) keyEquivalent:@""];
     login.state = status == SMAppServiceStatusEnabled ? NSControlStateValueOn : NSControlStateValueOff;
     [menu addItem:NSMenuItem.separatorItem];
-    [menu addItemWithTitle:@"WittiKitを終了" action:@selector(terminate:) keyEquivalent:@"q"];
+    [menu addItemWithTitle:@"Wittiを終了" action:@selector(terminate:) keyEquivalent:@"q"];
 }
 - (void)permissions:(id)sender {
     NSDictionary *options = @{(__bridge NSString *)kAXTrustedCheckOptionPrompt: @YES};
